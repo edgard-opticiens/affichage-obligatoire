@@ -229,7 +229,7 @@ function buildForm(){
   q("#sec6").innerHTML=
     F("Accord de participation / intéressement : lieu de consultation","participation",{full:1,ph:"Laisser vide si aucun"})+
     F("Autres numéros utiles (un par ligne : Libellé | Numéro)","urgences",{full:1,ta:1,rows:4,ph:"ANTI-POISON | 02 41 48 21 21\nSOS MAINS | 02 47 47 47 47"})+
-    F("Date du document","dateDoc",{type:"date"})+
+    F("Date de mise à jour de l'affiche","dateDoc",{type:"date"})+
     `<div class="f full"><span>Visuel officiel « interdiction de fumer » (facultatif, remplace mon pictogramme)</span><div class="row"><input type="file" id="imgF" accept="image/*"><button class="btn" id="imgFx">Retirer</button></div></div>`;
   fill();
 }
@@ -392,7 +392,7 @@ function poster(){
   P.push(`<div class="blk" style="font-size:.9em;color:#444"><p>Document établi le ${bl(fd(S.dateDoc))}. Liste établie d'après la fiche Service-Public Entreprendre « Obligations d'affichage dans une entreprise » (vérifiée le 08/07/2026) — entreprise de ${tr}.</p></div>`);
 
   q("#poster").innerHTML=
-   `<div class="p-head"><h1>AFFICHAGE OBLIGATOIRE DU CODE DU TRAVAIL</h1><div class="ent">${esc(S.enseigne||S.raison||"NOM DE LA SOCIÉTÉ")}<small>${esc(forme&&S.enseigne?forme:"")}${adr?(forme&&S.enseigne?" — ":"")+esc(adr):""}</small></div></div><div class="cols" id="cols">${P.join("")}</div>`;
+   `<div class="p-head"><h1>AFFICHAGE OBLIGATOIRE DU CODE DU TRAVAIL</h1><div class="ent">${esc(S.enseigne||S.raison||"NOM DE LA SOCIÉTÉ")}<small style="color:#111">Mis à jour le ${S.dateDoc?fd(S.dateDoc):"__ / __ / ____"}</small><small>${esc(forme&&S.enseigne?forme:"")}${adr?(forme&&S.enseigne?" — ":"")+esc(adr):""}</small></div></div><div class="cols" id="cols">${P.join("")}</div>`;
   fit();
 }
 function fit(){
