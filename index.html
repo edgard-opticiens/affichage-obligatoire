@@ -96,22 +96,25 @@ table.h input[type=time]{width:100%;font:inherit;padding:4px;border:1px solid #b
 <div class="wrap">
 <div class="left">
 
-  <div class="panel">
-    <h2>Sociétés enregistrées</h2>
+  <details class="panel">
+    <summary>Mes sociétés (mémoriser et réutiliser)</summary>
+    <p class="hint" style="margin-top:0">Une fois la fiche d'une société remplie, cliquez sur « Mémoriser » : vous la retrouverez dans la liste. Pour une autre société, ouvrez-en une, changez ce qui diffère (nom, adresse, effectif…), puis « Mémoriser » à nouveau.</p>
     <div class="row">
-      <select id="profSel" class="f" style="font:inherit;padding:6px;border:1px solid #b9c5d3;border-radius:6px;flex:1;min-width:160px"></select>
-      <button class="btn" id="bLoad">Charger</button>
+      <select id="profSel" style="font:inherit;padding:6px;border:1px solid #b9c5d3;border-radius:6px;flex:1;min-width:160px"></select>
+      <button class="btn" id="bLoad">Ouvrir</button>
       <button class="btn" id="bDel">Supprimer</button>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="btn pri" id="bSave">Enregistrer cette société</button>
-      <button class="btn" id="bNew">Nouvelle trame vierge</button>
-      <button class="btn" id="bExp">Exporter (JSON)</button>
-      <button class="btn" id="bImp">Importer</button>
+      <button class="btn pri" id="bSave">Mémoriser cette société</button>
+      <button class="btn" id="bNew">Tout effacer (trame vierge)</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="bExp">Sauvegarder dans un fichier</button>
+      <button class="btn" id="bImp">Restaurer un fichier</button>
       <input type="file" id="fImp" accept=".json" hidden>
     </div>
-    <p class="hint">Les données restent dans ce navigateur. Astuce : chargez une société, modifiez l'adresse et l'effectif, puis « Enregistrer » pour en créer une autre.</p>
-  </div>
+    <p class="hint">Les données restent uniquement dans ce navigateur. Le fichier de sauvegarde permet de les transférer sur un autre ordinateur.</p>
+  </details>
 
   <div class="panel" id="check"><h2>Contrôle de conformité</h2><ul id="checkList"></ul></div>
 
@@ -125,10 +128,11 @@ table.h input[type=time]{width:100%;font:inherit;padding:4px;border:1px solid #b
 
 <div id="prevbox">
   <div class="row noprint" style="margin-bottom:10px">
-    <button class="btn pri big" id="bPdf">⬇ Éditer le PDF (A3)</button>
+    <button class="btn pri big" id="bPdf">⬇ Télécharger en PDF</button>
+    <button class="btn big" id="bWord">⬇ Télécharger en Word (.docx)</button>
     <span class="hint" id="fitInfo" style="margin:0"></span>
   </div>
-  <div class="hint noprint" style="margin:0 0 8px">Dans la fenêtre d'impression : destination « Enregistrer au format PDF », papier <b>A3 paysage</b>, marges « Aucune », cocher « Graphiques d'arrière-plan ».</div>
+  <div class="hint noprint" style="margin:0 0 8px"><b>PDF</b> : une fenêtre d'impression s'ouvre. Choisissez « Enregistrer au format PDF » comme imprimante, papier <b>A3 paysage</b>, marges « Aucune ». <b>Word</b> : fichier modifiable (A3 paysage, 5 colonnes) ; vérifiez la mise en page à l'ouverture.</div>
   <div id="prevwrap"><div id="prev"><div class="poster" id="poster"></div></div></div>
 </div>
 </div>
@@ -487,6 +491,66 @@ function scaleReset(){q("#prev").style.transform="none"}
 window.addEventListener("beforeprint",scaleReset);window.addEventListener("afterprint",scale);
 window.addEventListener("resize",scale);
 
+
+
+/* ---------- export Word (.docx natif) ---------- */
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
+  for(const[name,txt]of files){const nm=enc.encode(name),d=enc.encode(txt),c=crc32(d);
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0)]);
+    parts.push(lh,nm,d);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nm);
+    off+=lh.length+nm.length+d.length}
+  const cl=cen.reduce((a,x)=>a+x.length,0);
+  const eo=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cl),...u32(off),0,0]);
+  return new Blob([...parts,...cen,eo],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})}
+const xe=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function docx(){
+  const SZ=Math.round(Math.max(5,parseFloat(q("#cols").style.fontSize)-0.2)*2);
+  const run=(t,o)=>`<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${o.b?"<w:b/>":""}${o.i?"<w:i/>":""}${o.u?'<w:u w:val="single"/>':""}<w:color w:val="${o.c||"111111"}"/><w:sz w:val="${o.sz||SZ}"/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+  function runs(n,o){let r="";n.childNodes.forEach(c=>{
+    if(c.nodeType===3){if(c.textContent)r+=run(c.textContent,o)}
+    else if(c.nodeType===1){const t=c.tagName;
+      if(t==="BR")r+="<w:r><w:br/></w:r>";
+      else if(t==="SVG"||t==="svg"||t==="IMG")return;
+      else if(c.classList.contains("bl"))r+=run("____________________",o);
+      else if(t==="SMALL")r+=runs(c,{...o,sz:Math.round(o.sz?o.sz*.85:SZ*.85),b:false});
+      else r+=runs(c,{...o,b:o.b||t==="B"||t==="STRONG",i:o.i||t==="I"||t==="EM"})}});return r}
+  const para=(inner,pp="")=>`<w:p><w:pPr><w:spacing w:before="0" w:after="40"/>${pp}</w:pPr>${inner}</w:p>`;
+  const bd='<w:tblBorders>'+["top","left","bottom","right","insideH","insideV"].map(x=>`<w:${x} w:val="single" w:sz="4" w:color="888888"/>`).join("")+'</w:tblBorders>';
+  const nb='<w:tblBorders>'+["top","left","bottom","right","insideH","insideV"].map(x=>`<w:${x} w:val="nil"/>`).join("")+'</w:tblBorders>';
+  const cell=(inner,w,fill)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="pct"/>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:""}</w:tcPr>${inner||para("")}</w:tc>`;
+  function table(rows,border,widths){const n=widths.length;
+    return`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>${border?bd:nb}<w:tblCellMar><w:left w:w="50" w:type="dxa"/><w:right w:w="50" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(()=>'<w:gridCol/>').join("")}</w:tblGrid>${rows.map(r=>`<w:tr>${r.map((c,i)=>cell(c.x,Math.round(widths[i]*50),c.fill)).join("")}</w:tr>`).join("")}</w:tbl>`+para("","")}
+  function block(n,out){
+    [...n.children].forEach(c=>{const t=c.tagName;
+      if(t==="H3"){const red=n.classList.contains("red"),gr=n.classList.contains("green");
+        out.push(para(runs(c,{b:1,c:"FFFFFF",sz:Math.round(SZ*1.25)}),`<w:keepNext/><w:shd w:val="clear" w:color="auto" w:fill="${red?"B03A2E":gr?"1E8449":"1F4E8C"}"/>`))}
+      else if(t==="H4")out.push(para(runs(c,{b:1,c:"1F4E8C",sz:Math.round(SZ*1.05)}),"<w:keepNext/>"));
+      else if(t==="P")out.push(para(runs(c,{}),c.querySelector("br")?"":'<w:jc w:val="both"/>'));
+      else if(t==="UL"||t==="OL")[...c.children].forEach((li,i)=>out.push(para(run((t==="UL"?"• ":(i+1)+". "),{})+runs(li,{}),'<w:ind w:left="200" w:hanging="200"/>')));
+      else if(t==="TABLE"){const rows=[...c.rows].map(r=>[...r.cells].map(d=>({x:para(runs(d,{b:d.tagName==="TH"})),fill:d.tagName==="TH"?"E8F0FA":""})));
+        const nc=Math.max(...rows.map(r=>r.length));out.push(table(rows,true,Array(nc).fill(100/nc)))}
+      else if(c.classList.contains("kv")||c.classList.contains("nums")){const k=[...c.children],rows=[];
+        for(let i=0;i<k.length;i+=2)rows.push([{x:para(runs(k[i],{b:c.classList.contains("kv")?0:0}))},{x:para(runs(k[i+1]||document.createElement("i"),{b:c.classList.contains("nums")}))}]);
+        out.push(table(rows,false,c.classList.contains("nums")?[75,25]:[42,58]))}
+      else if(c.classList.contains("big"))out.push(para(runs(c,{b:1,c:"B03A2E"}),'<w:jc w:val="center"/><w:pBdr><w:top w:val="single" w:sz="6" w:color="B03A2E"/><w:bottom w:val="single" w:sz="6" w:color="B03A2E"/><w:left w:val="single" w:sz="6" w:color="B03A2E"/><w:right w:val="single" w:sz="6" w:color="B03A2E"/></w:pBdr>'));
+      else if(t==="DIV")block(c,out);
+    })}
+  const out=[];
+  q("#cols").querySelectorAll(":scope>.blk").forEach(b=>{block(b,out)});
+  const head=q(".p-head .ent small").textContent;
+  const pg='<w:pgSz w:w="23811" w:h="16838" w:orient="landscape"/><w:pgMar w:top="500" w:right="560" w:bottom="500" w:left="560" w:header="0" w:footer="0" w:gutter="0"/>';
+  const title=`<w:p><w:pPr><w:spacing w:after="60"/><w:sectPr><w:type w:val="nextPage"/>${pg}<w:cols w:num="1"/></w:sectPr></w:pPr>${run("AFFICHAGE OBLIGATOIRE DU CODE DU TRAVAIL — "+(S.enseigne||S.raison||"NOM DE LA SOCIÉTÉ")+(head?"  |  "+head:""),{b:1,c:"1F4E8C",sz:36})}</w:p>`;
+  const xml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${title}${out.join("")}<w:sectPr><w:type w:val="continuous"/>${pg}<w:cols w:num="5" w:space="280"/></w:sectPr></w:body></w:document>`;
+  return zip([["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ["_rels/.rels",'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ["word/document.xml",xml]]);
+}
+q("#bWord").onclick=()=>{const b=docx();const a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download=("Affichage obligatoire - "+(S.enseigne||S.raison||"societe")).replace(/[^\p{L}\p{N} .\-_]/gu,"")+".docx";a.click()};
 q("#bSave").onclick=()=>{const n=(S.enseigne&&S.raison?S.enseigne+" – "+S.raison:S.raison||S.enseigne||"").trim();
   if(!n){alert("Renseignez d'abord la raison sociale.");return}
   const p=lsGet(PRO,{});p[n]=JSON.parse(JSON.stringify(S));lsSet(PRO,p);profList();q("#profSel").value=n};
