@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affichage obligatoire</title>
+<style>
+:root{--b:#1f4e8c;--bl:#e8f0fa;--r:#c0392b;--o:#d68910;--g:#1e8449;--t:#1c2733;--m:#5d6d7e;--line:#d5dde6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--t);background:#f3f6fa}
+header.app{background:var(--b);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.app h1{margin:0;font-size:19px;font-weight:600}
+header.app small{opacity:.85}
+.wrap{display:grid;grid-template-columns:minmax(420px,520px) 1fr;gap:18px;padding:18px;align-items:start}
+@media(max-width:1100px){.wrap{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.panel h2{margin:0 0 10px;font-size:15px;color:var(--b)}
+details.panel>summary{cursor:pointer;font-weight:600;color:var(--b);font-size:15px;list-style:none}
+details.panel>summary::before{content:"▸ ";}
+details.panel[open]>summary::before{content:"▾ ";}
+details.panel[open]>summary{margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
+.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px}
+.f.full{grid-column:1/-1}
+.f span{color:var(--m);font-weight:500}
+.f input,.f select,.f textarea{font:inherit;font-size:13.5px;padding:6px 8px;border:1px solid #b9c5d3;border-radius:6px;background:#fff;color:var(--t)}
+.f textarea{resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid #8fb4e3;border-color:var(--b)}
+.hint{font-size:11.5px;color:var(--m);margin:6px 0 0}
+.btn{font:inherit;font-size:13px;padding:7px 12px;border-radius:7px;border:1px solid var(--b);background:#fff;color:var(--b);cursor:pointer}
+.btn.pri{background:var(--b);color:#fff}
+.btn.big{font-size:15px;padding:10px 18px;font-weight:600}
+.btn.red{border-color:var(--r);color:var(--r)}
+.btn:hover{filter:brightness(.95)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table.h{width:100%;border-collapse:collapse;font-size:12.5px}
+table.h th{text-align:left;color:var(--m);font-weight:500;padding:2px 4px}
+table.h td{padding:2px 3px}
+table.h input[type=time]{width:100%;font:inherit;padding:4px;border:1px solid #b9c5d3;border-radius:5px}
+.cse-row{display:grid;grid-template-columns:1.3fr 1.2fr .9fr auto;gap:6px;margin-bottom:6px}
+.cse-row input,.cse-row select{font:inherit;font-size:13px;padding:5px 6px;border:1px solid #b9c5d3;border-radius:5px;min-width:0}
+#check ul{margin:0;padding:0;list-style:none;font-size:13px}
+#check li{padding:5px 8px;border-radius:6px;margin-bottom:5px;display:flex;gap:7px}
+#check li.e{background:#fdecea;color:#7b241c}
+#check li.w{background:#fef5e7;color:#7e5109}
+#check li.i{background:var(--bl);color:#1b3a63}
+#check li.ok{background:#eafaf1;color:#145a32}
+#prevbox{position:sticky;top:10px}
+#prevwrap{width:100%;overflow:hidden;background:#dfe6ee;border:1px solid var(--line);border-radius:8px}
+#prev{transform-origin:top left}
+
+/* ===== AFFICHE A3 PAYSAGE ===== */
+.poster{width:420mm;height:297mm;background:#fff;color:#111;padding:8mm 9mm;font-family:Arial,Helvetica,sans-serif;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.p-head{height:21mm;border-bottom:1.2mm solid var(--b);margin-bottom:4mm;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:2mm}
+.p-head h1{margin:0;font-size:25pt;color:var(--b);letter-spacing:.3mm;line-height:1}
+.p-head .ent{text-align:right;font-size:12pt;font-weight:700;line-height:1.25}
+.p-head .ent small{display:block;font-weight:400;font-size:9pt;color:#444}
+.cols{height:calc(297mm - 16mm - 25mm);columns:5;column-gap:5mm;column-fill:auto;overflow:hidden;font-size:7pt;line-height:1.25}
+.blk{break-inside:auto;margin-bottom:2.4mm}
+.blk h3{margin:0 0 1mm;background:var(--b);color:#fff;font-size:1.25em;padding:.7mm 1.6mm;break-after:avoid;line-height:1.2}
+.blk h3 small{font-weight:400;font-size:.8em;opacity:.9}
+.blk h4{margin:1.2mm 0 .4mm;font-size:1.05em;color:var(--b);break-after:avoid}
+.blk p{margin:0 0 .9mm;text-align:justify;hyphens:auto}
+.blk ul{margin:0 0 1mm;padding-left:3.2mm}
+.blk li{margin-bottom:.4mm}
+.blk.red h3{background:#b03a2e}
+.blk.green h3{background:#1e8449}
+.blk table{break-inside:avoid;width:100%;border-collapse:collapse;margin:.6mm 0 1mm}
+.blk td,.blk th{border:.2mm solid #888;padding:.5mm 1.2mm;text-align:left;font-size:1em;vertical-align:top}
+.blk th{background:#e8f0fa}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.2mm 2mm}
+.kv b{font-weight:700}
+.bl{display:inline-block;min-width:32mm;border-bottom:.25mm solid #333;height:1.1em;vertical-align:bottom}
+.big{font-size:1.5em;font-weight:700;text-align:center;border:.5mm solid #b03a2e;color:#b03a2e;padding:1mm;margin:.5mm 0}
+.nums{display:grid;grid-template-columns:1fr auto;gap:.2mm 3mm}
+.nums b{font-size:1.1em}
+
+@media print{
+ @page{size:A3 landscape;margin:0}
+ html,body{background:#fff!important}
+ header.app,.wrap>.left,#prevbox>.noprint{display:none!important}
+ .wrap{display:block;padding:0}
+ #prevbox{position:static}
+ #prevwrap{border:0;border-radius:0;background:#fff;overflow:visible;height:auto!important}
+ #prev{transform:none!important}
+ .poster{margin:0;page-break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>Affichage obligatoire — générateur</h1>
+  <small>Code du travail · une affiche A3 par société · export PDF</small>
+</header>
+
+<div class="wrap">
+<div class="left">
+
+  <div class="panel">
+    <h2>Sociétés enregistrées</h2>
+    <div class="row">
+      <select id="profSel" class="f" style="font:inherit;padding:6px;border:1px solid #b9c5d3;border-radius:6px;flex:1;min-width:160px"></select>
+      <button class="btn" id="bLoad">Charger</button>
+      <button class="btn" id="bDel">Supprimer</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn pri" id="bSave">Enregistrer cette société</button>
+      <button class="btn" id="bNew">Nouvelle trame vierge</button>
+      <button class="btn" id="bExp">Exporter (JSON)</button>
+      <button class="btn" id="bImp">Importer</button>
+      <input type="file" id="fImp" accept=".json" hidden>
+    </div>
+    <p class="hint">Les données restent dans ce navigateur. Astuce : chargez une société, modifiez l'adresse et l'effectif, puis « Enregistrer » pour en créer une autre.</p>
+  </div>
+
+  <div class="panel" id="check"><h2>Contrôle de conformité</h2><ul id="checkList"></ul></div>
+
+  <details class="panel" open><summary>1. Société</summary><div class="grid" id="sec1"></div></details>
+  <details class="panel"><summary>2. Inspection du travail et santé au travail</summary><div class="grid" id="sec2"></div></details>
+  <details class="panel"><summary>3. Horaires, repos et congés</summary><div id="sec3"></div></details>
+  <details class="panel"><summary>4. Sécurité incendie et secours</summary><div class="grid" id="sec4"></div></details>
+  <details class="panel"><summary>5. CSE, référents et règlement intérieur</summary><div id="sec5"></div></details>
+  <details class="panel"><summary>6. Autres informations</summary><div class="grid" id="sec6"></div></details>
+</div>
+
+<div id="prevbox">
+  <div class="row noprint" style="margin-bottom:10px">
+    <button class="btn pri big" id="bPdf">⬇ Éditer le PDF (A3)</button>
+    <span class="hint" id="fitInfo" style="margin:0"></span>
+  </div>
+  <div class="hint noprint" style="margin:0 0 8px">Dans la fenêtre d'impression : destination « Enregistrer au format PDF », papier <b>A3 paysage</b>, marges « Aucune », cocher « Graphiques d'arrière-plan ».</div>
+  <div id="prevwrap"><div id="prev"><div class="poster" id="poster"></div></div></div>
+</div>
+</div>
+
+<script>
+"use strict";
+/* ---------- utilitaires ---------- */
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const get=(o,p)=>p.split(".").reduce((a,k)=>a==null?a:a[k],o);
+const set=(o,p,v)=>{const k=p.split(".");let a=o;for(let i=0;i<k.length-1;i++)a=a[k[i]];a[k[k.length-1]]=v};
+const fh=t=>t?t.replace(":","h"):"";
+const fd=d=>{if(!d)return"";const[y,m,j]=d.split("-");return`${j}/${m}/${y}`};
+const bl=(v,cls)=>v&&String(v).trim()?esc(v):`<span class="bl ${cls||""}"></span>`;
+const nl=s=>esc(s).replace(/\n/g,"<br>");
+const JOURS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+
+/* ---------- modèle ---------- */
+const blank=()=>({
+  raison:"",forme:"",enseigne:"",activite:"",siret:"",resp:"",respFonction:"",adresse:"",cp:"",ville:"",tel:"",effectif:"",
+  insp:{nom:"",adresse:"",tel:""},
+  med:{nom:"",adresse:"",tel:""},
+  ccn:{intitule:"Optique-lunetterie de détail",idcc:"1431",lieu:""},
+  duerp:"",
+  h:JOURS.map((j,i)=>({off:i>=5,m1:"",m2:"",a1:"",a2:""})),
+  pause:"",repos:"",collectifs:true,
+  cp_periode:"",cp_affichage:"",cp_ordre:"",
+  inc:{evac:"",extincteurs:"",matSecours:"",secouristes:"",secoursProche:""},
+  elec:true,
+  cse:{statut:"",members:[],refCse:"",pvLieu:"",refEntreprise:""},
+  ri:"",
+  participation:"",
+  urgences:"",
+  dateDoc:new Date().toISOString().slice(0,10),imgFumer:"",
+});
+let S=blank();
+
+/* ---------- formulaire ---------- */
+const F=(label,p,o={})=>{
+  o=Object.assign({},o);
+  const cls="f "+(o.full?"full":"");
+  if(o.sel)return`<label class="${cls}"><span>${label}</span><select data-p="${p}">${o.sel.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></label>`;
+  if(o.ta)return`<label class="${cls}"><span>${label}</span><textarea data-p="${p}" rows="${o.rows||2}" placeholder="${esc(o.ph||"")}"></textarea></label>`;
+  if(o.chk)return`<label class="f full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-p="${p}"><span>${label}</span></label>`;
+  return`<label class="${cls}"><span>${label}</span><input type="${o.type||"text"}" data-p="${p}" placeholder="${esc(o.ph||"")}" ${o.min!=null?`min="${o.min}"`:""}></label>`;
+};
+function buildForm(){
+  q("#sec1").innerHTML=
+    F("Raison sociale (employeur légal)","raison",{full:1,ph:"ex. EDGARD DÉVELOPPEMENT"})+
+    F("Forme juridique","forme",{ph:"SAS, SARL…"})+
+    F("Enseigne / nom commercial","enseigne",{ph:"ex. Edgard Opticiens"})+
+    F("Activité","activite",{ph:"ex. Optique-lunetterie"})+
+    F("SIRET (facultatif)","siret")+
+    F("Responsable (nom)","resp",{ph:"NOM Prénom"})+
+    F("Fonction","respFonction",{ph:"Directeur Général"})+
+    F("Adresse","adresse",{full:1})+
+    F("Code postal","cp")+F("Ville","ville")+
+    F("Téléphone","tel")+
+    F("Effectif de l'entreprise (salariés)","effectif",{type:"number",min:0});
+  q("#sec2").innerHTML=
+    `<div class="f full"><b style="color:var(--b)">Inspection du travail (D. 4711-1)</b></div>`+
+    F("Inspecteur / section","insp.nom",{full:1,ph:"Nom de l'inspecteur ou de la section compétente"})+
+    F("Adresse","insp.adresse",{full:1})+F("Téléphone","insp.tel")+
+    `<div class="f full"><b style="color:var(--b)">Service de santé au travail (D. 4711-1)</b></div>`+
+    F("Médecin / service","med.nom",{full:1,ph:"ex. APST37"})+
+    F("Adresse","med.adresse",{full:1})+F("Téléphone","med.tel")+
+    `<div class="f full"><b style="color:var(--b)">Convention collective (R. 2262-1) et DUERP (R. 4121-4)</b></div>`+
+    F("Intitulé","ccn.intitule",{full:1})+F("IDCC","ccn.idcc")+
+    F("Lieu / mode de consultation","ccn.lieu",{ph:"ex. SharePoint + classeur en magasin"})+
+    F("Lieu d'accès au DUERP","duerp",{full:1,ph:"ex. Tableau d'affichage / classeur au bureau"});
+  let h=`<table class="h"><tr><th>Jour</th><th>Matin de</th><th>à</th><th>Ap.-midi de</th><th>à</th><th>Repos</th></tr>`;
+  JOURS.forEach((j,i)=>{h+=`<tr><td>${j}</td>`+["m1","m2","a1","a2"].map(k=>`<td><input type="time" data-p="h.${i}.${k}"></td>`).join("")+`<td><input type="checkbox" data-p="h.${i}.off"></td></tr>`});
+  h+=`</table><div class="row" style="margin:6px 0 10px"><button class="btn" id="bFill">Copier la ligne « Lundi » sur lundi → vendredi</button></div><div class="grid">`+
+    F("Durée de la pause","pause",{ph:"ex. 1 h entre 12h30 et 14h00"})+
+    F("Repos hebdomadaire","repos",{ph:"ex. Samedi et dimanche"})+
+    F("Congés payés : période de prise","cp_periode",{ph:"ex. du 1er mai au 31 octobre"})+
+    F("Date d'affichage de la période (≥ 2 mois avant)","cp_affichage",{type:"date"})+
+    F("Ordre des départs en congés","cp_ordre",{full:1,ph:"ex. Fixé par la direction, consultable au bureau"})+
+    `</div><p class="hint">Les horaires collectifs doivent être affichés (L. 3171-1). Pour des horaires individualisés, décochez simplement et indiquez la procédure en section 6.</p>`;
+  q("#sec3").innerHTML=h;
+  q("#sec4").innerHTML=
+    F("Responsable de l'évacuation","inc.evac",{full:1,ph:"NOM Prénom – fonction"})+
+    F("Emplacement des extincteurs","inc.extincteurs",{full:1,ta:1,ph:"ex. Couloir central / bureau du fond"})+
+    F("Responsable du matériel de secours","inc.matSecours")+
+    F("Secouristes (SST)","inc.secouristes",{ph:"Noms"})+
+    F("Secours d'urgence le plus proche : adresse et téléphone (D. 4711-1)","inc.secoursProche",{full:1,ph:"ex. Sapeurs-pompiers, adresse de la caserne, tél. 18"})+
+    F("Afficher la fiche « Accident électrique : premiers soins »","elec",{chk:1});
+  q("#sec5").innerHTML=`<div class="grid">`+
+    F("Situation du CSE","cse.statut",{full:1,sel:[["","— choisir —"],["en_place","CSE en place"],["carence","Pas de CSE : procès-verbal de carence"],["na","Non applicable (moins de 11 salariés)"]]})+
+    `</div><div id="cseExtra"></div><div class="grid" style="margin-top:10px">`+
+    F("Référent harcèlement sexuel désigné par le CSE","cse.refCse",{full:1,ph:"Nom, fonction, contact"})+
+    F("Référent harcèlement sexuel de l'entreprise (≥ 250 salariés)","cse.refEntreprise",{full:1,ph:"Nom, fonction, contact"})+
+    F("Règlement intérieur : lieu d'affichage (≥ 50 salariés)","ri",{full:1,ph:"Laisser vide si non applicable"})+
+    `</div>`;
+  q("#sec6").innerHTML=
+    F("Accord de participation / intéressement : lieu de consultation","participation",{full:1,ph:"Laisser vide si aucun"})+
+    F("Autres numéros utiles (un par ligne : Libellé | Numéro)","urgences",{full:1,ta:1,rows:4,ph:"ANTI-POISON | 02 41 48 21 21\nSOS MAINS | 02 47 47 47 47"})+
+    F("Date du document","dateDoc",{type:"date"})+
+    `<div class="f full"><span>Visuel officiel « interdiction de fumer » (facultatif, remplace mon pictogramme)</span><div class="row"><input type="file" id="imgF" accept="image/*"><button class="btn" id="imgFx">Retirer</button></div></div>`;
+  fill();
+}
+function renderCse(){
+  const st=S.cse.statut;let h="";
+  if(st==="en_place"){
+    h=`<div class="f" style="margin-top:10px"><span>Liste nominative des membres (R. 2314-22)</span></div>`+
+      S.cse.members.map((m,i)=>`<div class="cse-row"><input data-p="cse.members.${i}.nom" placeholder="Nom et prénom" value="${esc(m.nom)}"><input data-p="cse.members.${i}.emp" placeholder="Emplacement de travail" value="${esc(m.emp)}"><select data-p="cse.members.${i}.type"><option ${m.type==="Titulaire"?"selected":""}>Titulaire</option><option ${m.type==="Suppléant"?"selected":""}>Suppléant</option></select><button class="btn red" data-del="${i}">✕</button></div>`).join("")+
+      `<button class="btn" id="bAddM">+ Ajouter un membre</button>`;
+  }else if(st==="carence"){
+    h=`<div class="grid" style="margin-top:10px">`+F("Lieu de consultation du PV de carence","cse.pvLieu",{full:1,ph:"ex. Tableau d'affichage"})+`</div>`;
+  }
+  q("#cseExtra").innerHTML=h;
+  if(st==="carence")fillIn(q("#cseExtra"));
+}
+function fillIn(root){root.querySelectorAll("[data-p]").forEach(el=>{const v=get(S,el.dataset.p);if(el.type==="checkbox")el.checked=!!v;else el.value=v==null?"":v})}
+function fill(){fillIn(document);renderCse()}
+const q=s=>document.querySelector(s);
+
+/* ---------- textes légaux ---------- */
+const T={
+hs:[
+"I. - Le harcèlement sexuel est le fait d'imposer à une personne, de façon répétée, des propos ou comportements à connotation sexuelle ou sexiste qui soit portent atteinte à sa dignité en raison de leur caractère dégradant ou humiliant, soit créent à son encontre une situation intimidante, hostile ou offensante. L'infraction est également constituée :",
+"1° Lorsque ces propos ou comportements sont imposés à une même victime par plusieurs personnes, de manière concertée ou à l'instigation de l'une d'elles, alors même que chacune de ces personnes n'a pas agi de façon répétée ;",
+"2° Lorsque ces propos ou comportements sont imposés à une même victime, successivement, par plusieurs personnes qui, même en l'absence de concertation, savent que ces propos ou comportements caractérisent une répétition.",
+"II. - Est assimilé au harcèlement sexuel le fait, même non répété, d'user de toute forme de pression grave dans le but réel ou apparent d'obtenir un acte de nature sexuelle, que celui-ci soit recherché au profit de l'auteur des faits ou au profit d'un tiers.",
+"III. - Les faits mentionnés aux I et II sont punis de deux ans d'emprisonnement et de 30 000 € d'amende. Ces peines sont portées à trois ans d'emprisonnement et 45 000 € d'amende lorsque les faits sont commis :",
+"1° Par une personne qui abuse de l'autorité que lui confèrent ses fonctions ; 2° Sur un mineur de quinze ans ; 3° Sur une personne dont la particulière vulnérabilité, due à son âge, à une maladie, à une infirmité, à une déficience physique ou psychique ou à un état de grossesse, est apparente ou connue de leur auteur ; 4° Sur une personne dont la particulière vulnérabilité ou dépendance résultant de la précarité de sa situation économique ou sociale est apparente ou connue de leur auteur ; 5° Par plusieurs personnes agissant en qualité d'auteur ou de complice ; 6° Par l'utilisation d'un service de communication au public en ligne ou par le biais d'un support numérique ou électronique ; 7° Alors qu'un mineur était présent et y a assisté ; 8° Par un ascendant ou par toute autre personne ayant sur la victime une autorité de droit ou de fait ; 9° Dans un moyen de transport collectif de voyageurs ou dans un lieu destiné à l'accès à un moyen de transport collectif de voyageurs."],
+hm:"Le fait de harceler autrui par des agissements répétés ayant pour objet ou pour effet une dégradation des conditions de travail susceptible de porter atteinte à ses droits et à sa dignité, d'altérer sa santé physique ou mentale ou de compromettre son avenir professionnel, est puni de deux ans d'emprisonnement et de 30 000 euros d'amende.",
+d1:[
+"Constitue une discrimination toute distinction opérée entre les personnes physiques sur le fondement de leur origine, de leur sexe, de leur situation de famille, de leur grossesse, de leur apparence physique, de la particulière vulnérabilité résultant de leur situation économique, apparente ou connue de son auteur, de leur patronyme, de leur lieu de résidence, de leur état de santé, de leur perte d'autonomie, de leur handicap, de leurs caractéristiques génétiques, de leurs mœurs, de leur orientation sexuelle, de leur identité de genre, de leur âge, de leurs opinions politiques, de leurs activités syndicales, de leur qualité de lanceur d'alerte, de facilitateur ou de personne en lien avec un lanceur d'alerte au sens, respectivement, du I de l'article 6 et des 1° et 2° de l'article 6-1 de la loi n° 2016-1691 du 9 décembre 2016 relative à la transparence, à la lutte contre la corruption et à la modernisation de la vie économique, de leur capacité à s'exprimer dans une langue autre que le français, de leur appartenance ou de leur non-appartenance, vraie ou supposée, à une ethnie, une Nation, une prétendue race ou une religion déterminée.",
+"Constitue également une discrimination toute distinction opérée entre les personnes morales sur le fondement de l'origine, du sexe, de la situation de famille, de la grossesse, de l'apparence physique, de la particulière vulnérabilité résultant de la situation économique, apparente ou connue de son auteur, du patronyme, du lieu de résidence, de l'état de santé, de la perte d'autonomie, du handicap, des caractéristiques génétiques, des mœurs, de l'orientation sexuelle, de l'identité de genre, de l'âge, des opinions politiques, des activités syndicales, de la qualité de lanceur d'alerte, de facilitateur ou de personne en lien avec un lanceur d'alerte, au sens, respectivement, du I de l'article 6 et des 1° et 2° de l'article 6-1 de la loi n° 2016-1691 du 9 décembre 2016 précitée, de la capacité à s'exprimer dans une langue autre que le français, de l'appartenance ou de la non-appartenance, vraie ou supposée, à une ethnie, une Nation, une prétendue race ou une religion déterminée des membres ou de certains membres de ces personnes morales."],
+d1a:"Constitue une discrimination toute distinction opérée entre les personnes parce qu'elles ont subi ou refusé de subir des faits de harcèlement sexuel tels que définis à l'article 222-33 ou témoigné de tels faits, y compris, dans le cas mentionné au I du même article, si les propos ou comportements n'ont pas été répétés.",
+d1b:"Constitue une discrimination toute distinction opérée entre les personnes parce qu'elles ont subi ou refusé de subir des faits de bizutage définis à l'article 225-16-1 ou témoigné de tels faits.",
+d2:[
+"La discrimination définie aux articles 225-1 à 225-1-2, commise à l'égard d'une personne physique ou morale, est punie de trois ans d'emprisonnement et de 45 000 euros d'amende lorsqu'elle consiste : 1° À refuser la fourniture d'un bien ou d'un service ; 2° À entraver l'exercice normal d'une activité économique quelconque ; 3° À refuser d'embaucher, à sanctionner ou à licencier une personne ; 4° À subordonner la fourniture d'un bien ou d'un service à une condition fondée sur l'un des éléments visés à l'article 225-1 ou prévue aux articles 225-1-1 ou 225-1-2 ; 5° À subordonner une offre d'emploi, une demande de stage ou une période de formation en entreprise à une condition fondée sur l'un des éléments visés à l'article 225-1 ou prévue aux articles 225-1-1 ou 225-1-2 ; 6° À refuser d'accepter une personne à l'un des stages visés par le 2° de l'article L. 412-8 du code de la sécurité sociale.",
+"Lorsque le refus discriminatoire prévu au 1° est commis dans un lieu accueillant du public ou aux fins d'en interdire l'accès, les peines sont portées à cinq ans d'emprisonnement et à 75 000 euros d'amende."],
+d3:[
+"Les dispositions de l'article précédent ne sont pas applicables : 1° Aux discriminations fondées sur l'état de santé, lorsqu'elles consistent en des opérations ayant pour objet la prévention et la couverture du risque décès, des risques portant atteinte à l'intégrité physique de la personne ou des risques d'incapacité de travail ou d'invalidité. Toutefois, ces discriminations sont punies des peines prévues à l'article précédent lorsqu'elles se fondent sur la prise en compte de tests génétiques prédictifs ayant pour objet une maladie qui n'est pas encore déclarée ou une prédisposition génétique à une maladie ou qu'elles se fondent sur la prise en compte des conséquences sur l'état de santé d'un prélèvement d'organe tel que défini à l'article L. 1231-1 du code de la santé publique ou de données issues de techniques d'imagerie cérébrale ; 2° Aux discriminations fondées sur l'état de santé ou le handicap, lorsqu'elles consistent en un refus d'embauche ou un licenciement fondé sur l'inaptitude médicalement constatée soit dans le cadre du titre IV du livre II du code du travail, soit dans le cadre des lois portant dispositions statutaires relatives à la fonction publique ; 3° Aux discriminations fondées, en matière d'embauche, sur un motif mentionné à l'article 225-1 du présent code, lorsqu'un tel motif constitue une exigence professionnelle essentielle et déterminante et pour autant que l'objectif soit légitime et l'exigence proportionnée ; 4° Aux discriminations fondées, en matière d'accès aux biens et services, sur le sexe lorsque cette discrimination est justifiée par la protection des victimes de violences à caractère sexuel, des considérations liées au respect de la vie privée et de la décence, la promotion de l'égalité des sexes ou des intérêts des hommes ou des femmes, la liberté d'association ou l'organisation d'activités sportives ; 5° Aux refus d'embauche fondés sur la nationalité lorsqu'ils résultent de l'application des dispositions statutaires relatives à la fonction publique ; 6° Aux discriminations liées au lieu de résidence lorsque la personne chargée de la fourniture d'un bien ou service se trouve en situation de danger manifeste.",
+"Les mesures prises en faveur des personnes résidant dans certaines zones géographiques et visant à favoriser l'égalité de traitement ne constituent pas une discrimination."],
+d31:"Les délits prévus par la présente section sont constitués même s'ils sont commis à l'encontre d'une ou plusieurs personnes ayant sollicité l'un des biens, actes, services ou contrats mentionnés à l'article 225-2 dans le but de démontrer l'existence du comportement discriminatoire, dès lors que la preuve de ce comportement est établie.",
+d4:"Les personnes morales déclarées responsables pénalement, dans les conditions prévues par l'article 121-2, des infractions définies à l'article 225-2 encourent, outre l'amende suivant les modalités prévues par l'article 131-38, les peines prévues par les 2° à 5°, 8° et 9° de l'article 131-39. L'interdiction mentionnée au 2° de l'article 131-39 porte sur l'activité dans l'exercice ou à l'occasion de l'exercice de laquelle l'infraction a été commise.",
+eg:[
+["L. 3221-1","Les dispositions des articles L. 3221-2 à L. 3221-7 sont applicables, outre aux employeurs et salariés mentionnés à l'article L. 3211-1, à ceux non régis par le code du travail et, notamment, aux agents de droit public."],
+["L. 3221-2","Tout employeur assure, pour un même travail ou pour un travail de valeur égale, l'égalité de rémunération entre les femmes et les hommes."],
+["L. 3221-3","Constitue une rémunération au sens du présent chapitre, le salaire ou traitement ordinaire de base ou minimum et tous les autres avantages et accessoires payés, directement ou indirectement, en espèces ou en nature, par l'employeur au salarié en raison de l'emploi de ce dernier."],
+["L. 3221-4","Sont considérés comme ayant une valeur égale, les travaux qui exigent des salariés un ensemble comparable de connaissances professionnelles consacrées par un titre, un diplôme ou une pratique professionnelle, de capacités découlant de l'expérience acquise, de responsabilités et de charge physique ou nerveuse."],
+["L. 3221-5","Les disparités de rémunération entre les établissements d'une même entreprise ne peuvent pas, pour un même travail ou pour un travail de valeur égale, être fondées sur l'appartenance des salariés de ces établissements à l'un ou l'autre sexe."],
+["L. 3221-6","Les différents éléments composant la rémunération sont établis selon des normes identiques pour les femmes et pour les hommes. Les catégories et les critères de classification et de promotion professionnelles ainsi que toutes les autres bases de calcul de la rémunération, notamment les modes d'évaluation des emplois, sont établis selon des règles qui assurent l'application du principe fixé à l'article L. 3221-2."],
+["L. 3221-7","Est nulle de plein droit toute disposition figurant notamment dans un contrat de travail, une convention ou accord collectif de travail, un accord de salaires, un règlement ou barème de salaires résultant d'une décision d'un employeur ou d'un groupement d'employeurs et qui, contrairement aux articles L. 3221-2 à L. 3221-6, comporte, pour un ou des salariés de l'un des deux sexes, une rémunération inférieure à celle de salariés de l'autre sexe pour un même travail ou un travail de valeur égale. La rémunération plus élevée dont bénéficient ces derniers salariés est substituée de plein droit à celle que comportait la disposition entachée de nullité."]]
+};
+
+const ICO_C=`<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#c0392b" stroke-width="9"/><rect x="18" y="55" width="44" height="10" fill="#222"/><rect x="62" y="55" width="8" height="10" fill="#e67e22"/><rect x="72" y="55" width="10" height="10" fill="#222"/><path d="M75 48c-4-6 4-8 0-14M84 48c-4-6 4-8 0-14" fill="none" stroke="#222" stroke-width="3"/><line x1="20" y1="80" x2="80" y2="20" stroke="#c0392b" stroke-width="9"/></svg>`,ICO_V=`<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#c0392b" stroke-width="9"/><rect x="20" y="53" width="40" height="12" rx="2" fill="#222"/><rect x="60" y="55" width="14" height="8" fill="#555"/><rect x="26" y="56" width="10" height="6" fill="#3498db"/><path d="M80 52c-5-6 5-9 0-15M89 52c-5-6 5-9 0-15" fill="none" stroke="#222" stroke-width="3"/><line x1="20" y1="80" x2="80" y2="20" stroke="#c0392b" stroke-width="9"/></svg>`;
+/* ---------- construction de l'affiche ---------- */
+function poster(){
+  const eff=parseInt(S.effectif,10)||0;
+  const adr=[S.adresse,[S.cp,S.ville].filter(Boolean).join(" ")].filter(Boolean).join(" - ");
+  const P=[];
+  const blk=(t,body,cls)=>P.push(`<div class="blk ${cls||""}"><h3>${t}</h3>${body}</div>`);
+
+  blk("INTERDICTIONS <small>(fumer / vapoter)</small>",
+   `<div style="display:flex;gap:3mm;margin:1mm 0"><div style="flex:1;text-align:center"><div style="width:24mm;height:24mm;margin:0 auto">${S.imgFumer?`<img src="${S.imgFumer}" style="max-width:100%;max-height:100%">`:ICO_C}</div><div class="big" style="font-size:1.1em">INTERDICTION DE FUMER</div></div><div style="flex:1;text-align:center"><div style="width:24mm;height:24mm;margin:0 auto">${ICO_V}</div><div class="big" style="font-size:1.1em">INTERDICTION DE VAPOTER</div></div></div>
+    <p>Fumer ici vous expose à une amende forfaitaire de 135 € ou à des poursuites judiciaires (art. R. 3512-2 du code de la santé publique). Pour arrêter de fumer, faites-vous aider : Tabac info service, 39 89.</p>
+    <p>Vapoter dans les lieux de travail fermés ou couverts à usage collectif est interdit (art. L. 3513-6 du code de la santé publique) et puni d'une amende de 4ème classe (jusqu'à 750 €).</p><p><i>Cette affiche ne remplace pas la signalisation officielle (arrêté du 21 juillet 2025) à apposer à l'entrée et dans les locaux.</i></p>`,"red");
+
+  const refCse=eff>=11&&S.cse.statut==="en_place"?bl(S.cse.refCse):"N/A";
+  const refEnt=eff>=250?bl(S.cse.refEntreprise):"N/A";
+  blk("HARCÈLEMENT SEXUEL <small>(Art. L. 1153-5)</small>",
+   `<h4>Article 222-33 du Code pénal <small>(version en vigueur depuis le 20 août 2026)</small></h4>`+T.hs.map(p=>`<p>${esc(p)}</p>`).join("")+
+   `<h4>Actions possibles</h4><p><b>Actions civiles :</b> saisine du conseil de prud'hommes.<br><b>Actions pénales :</b> dépôt de plainte auprès du commissariat de police ou de la gendarmerie, ou saisine du procureur de la République.</p>
+    <h4>Qui contacter ? (Art. D. 1151-1)</h4>
+    <p style="text-align:left"><b>Médecin du travail :</b> ${bl(S.med.nom)} ${bl(S.med.adresse)} ${bl(S.med.tel)}<br>
+    <b>Inspection du travail :</b> ${bl(S.insp.nom)} ${bl(S.insp.adresse)} ${bl(S.insp.tel)}<br>
+    <b>Défenseur des droits :</b> 09 69 39 00 00 (saisine gratuite sur defenseurdesdroits.fr, par courrier sans affranchissement ou auprès d'un délégué)<br>
+    <b>Référent harcèlement sexuel (CSE) :</b> ${refCse}<br>
+    <b>Référent harcèlement sexuel (entreprise) :</b> ${refEnt}</p>
+    <p><i>Pour le harcèlement sexuel, le texte de l'article 222-33 doit aussi figurer à la porte des locaux où se fait l'embauche.</i></p>`);
+
+  blk("HARCÈLEMENT MORAL <small>(Art. L. 1152-4)</small>",`<h4>Article 222-33-2 du Code pénal</h4><p>${esc(T.hm)}</p>`);
+
+  blk("CONSIGNES INCENDIE <small>(Art. R. 4227-37 et suivants)</small>",
+   `<ol style="margin:0 0 1mm;padding-left:4mm"><li><b>Alertez les secours et les occupants des locaux :</b> composer le 18 (ou le 112).</li><li>Essayez d'éteindre l'incendie avec les moyens en votre possession.</li><li>Évacuez les lieux et rendez-vous à l'endroit de rassemblement prévu.</li><li>Assurez-vous qu'il ne manque personne et que les locaux ont été complètement évacués.</li></ol>
+    <p><b>Responsable évacuation :</b> ${bl(S.inc.evac)}<br>
+    <b>Extincteurs :</b> ${S.inc.extincteurs.trim()?nl(S.inc.extincteurs):bl("")}<br>
+    <b>Resp. matériel de secours :</b> ${bl(S.inc.matSecours)}<br>
+    <b>Secouristes :</b> ${bl(S.inc.secouristes)}<br>
+    <b>Secours d'urgence le plus proche (adresse et tél.) :</b> ${bl(S.inc.secoursProche)}</p>`,"red");
+
+  if(S.elec)blk("ACCIDENT ÉLECTRIQUE : PREMIERS SOINS",
+   `<ul><li>Couper le courant avant de toucher la victime (disjoncteur général).</li><li>Si impossible, écarter la victime avec un objet isolant et sec (bois, plastique).</li><li>Appeler le 15 (SAMU) ou le 18 (pompiers), ou le 112.</li><li>Si la victime ne respire pas : pratiquer un massage cardiaque et utiliser un défibrillateur si disponible.</li></ul>`,"red");
+
+  const forme=[S.forme,S.raison].filter(Boolean).join(" ");
+  blk("L'ENTREPRISE",
+   `<div class="kv"><b>Raison sociale :</b><span>${bl(S.raison)}</span>
+    <b>Forme juridique :</b><span>${bl(S.forme)}</span>
+    ${S.enseigne?`<b>Enseigne :</b><span>${esc(S.enseigne)}</span>`:""}
+    <b>Activité :</b><span>${bl(S.activite)}</span>
+    ${S.siret?`<b>SIRET :</b><span>${esc(S.siret)}</span>`:""}
+    <b>Responsable :</b><span>${bl(S.resp)}${S.respFonction?" ("+esc(S.respFonction)+")":""}</span>
+    <b>Adresse :</b><span>${bl(adr)}</span>
+    <b>Tél. :</b><span>${bl(S.tel)}</span>
+    <b>Nombre de salariés :</b><span>${bl(S.effectif)}</span></div>
+    <h4>Inspection du travail <small>Art. D. 4711-1</small></h4>
+    <div class="kv"><b>Inspecteur :</b><span>${bl(S.insp.nom)}</span><b>Adresse :</b><span>${bl(S.insp.adresse)}</span><b>Tél. :</b><span>${bl(S.insp.tel)}</span></div>
+    <h4>Santé au travail <small>Art. D. 4711-1</small></h4>
+    <div class="kv"><b>Médecin :</b><span>${bl(S.med.nom)}</span><b>Adresse :</b><span>${bl(S.med.adresse)}</span><b>Tél. :</b><span>${bl(S.med.tel)}</span></div>
+    <h4>Convention collective <small>Art. R. 2262-1</small></h4>
+    <div class="kv"><b>Intitulé :</b><span>${bl(S.ccn.intitule)}${S.ccn.idcc?" - IDCC n° "+esc(S.ccn.idcc):""}</span><b>Consultation :</b><span>${bl(S.ccn.lieu)}</span></div>
+    <h4>Document unique (DUERP) <small>Art. R. 4121-4</small></h4>
+    <div class="kv"><b>Lieu d'accès :</b><span>${bl(S.duerp)}</span></div>
+    <h4>Autres informations</h4>
+    <div class="kv"><b>Règlement intérieur :</b><span>${eff>=50?bl(S.ri):"N/A (moins de 50 salariés)"}</span>
+    <b>Accord de participation :</b><span>${S.participation.trim()?esc(S.participation):"N/A"}</span></div>`);
+
+  const rows=JOURS.map((j,i)=>{const d=S.h[i];
+    if(d.off)return`<tr><td>${j}</td><td colspan="2" style="text-align:center">Repos</td></tr>`;
+    const m=d.m1||d.m2?`${fh(d.m1)} – ${fh(d.m2)}`:"";const a=d.a1||d.a2?`${fh(d.a1)} – ${fh(d.a2)}`:"";
+    return`<tr><td>${j}</td><td>${m||"&nbsp;"}</td><td>${a||"&nbsp;"}</td></tr>`}).join("");
+  blk("HORAIRES DE TRAVAIL <small>(Art. L. 3171-1)</small>",
+   `<table><tr><th>Jour</th><th>Matin</th><th>Après-midi</th></tr>${rows}</table>
+    <div class="kv"><b>Durée de la pause :</b><span>${bl(S.pause)}</span><b>Repos hebdomadaire :</b><span>${bl(S.repos)}</span></div>
+    <h4>Congés payés <small>Art. D. 3141-5 et D. 3141-6</small></h4>
+    <div class="kv"><b>Période de prise :</b><span>${bl(S.cp_periode)}</span>
+    <b>Affichée le :</b><span>${S.cp_affichage?fd(S.cp_affichage)+" (2 mois avant)":bl("")}</span>
+    <b>Ordre des départs (affiché 1 mois avant) :</b><span>${bl(S.cp_ordre)}</span></div>`);
+
+  let cse="";
+  if(eff>=11||S.cse.statut){
+    if(S.cse.statut==="en_place"){
+      const rs=S.cse.members.filter(m=>m.nom||m.emp);
+      cse=`<p>Liste nominative des membres, avec leur emplacement habituel de travail (Art. R. 2314-22)</p><table><tr><th>Nom et prénom</th><th>Emplacement</th><th>Titulaire / Suppl.</th></tr>${rs.length?rs.map(m=>`<tr><td>${esc(m.nom)}</td><td>${esc(m.emp)}</td><td>${esc(m.type)}</td></tr>`).join(""):`<tr><td>&nbsp;</td><td></td><td></td></tr><tr><td>&nbsp;</td><td></td><td></td></tr>`}</table>`;
+    }else if(S.cse.statut==="carence"){
+      cse=`<p>Un procès-verbal de carence a été établi à défaut de candidats lors des élections du comité social et économique. Il est consultable : ${bl(S.cse.pvLieu)}.</p>`;
+    }else if(S.cse.statut==="na"){cse=`<p>Non applicable : effectif inférieur à 11 salariés.</p>`}
+    else cse=`<p>Liste nominative des membres (Art. R. 2314-22) : ${bl("")}</p>`;
+    blk("COMITÉ SOCIAL ET ÉCONOMIQUE (CSE)",cse);
+  }
+
+  blk("ÉGALITÉ DE RÉMUNÉRATION <small>(Art. R. 3221-2)</small>",`<h4>Articles L. 3221-1 à L. 3221-7 du Code du travail</h4>`+T.eg.map(([a,t])=>`<p><b>${a}</b> — ${esc(t)}</p>`).join(""),"green");
+
+  const extra=S.urgences.split("\n").map(l=>l.split("|").map(s=>s.trim())).filter(a=>a[0]&&a[1]);
+  const base=[["SAMU","15"],["POLICE","17"],["POMPIERS","18"],["APPELS D'URGENCE","112"],["URGENCE SOURDS ET MALENTENDANTS","114"],["DÉFENSEUR DES DROITS","09 69 39 00 00"]].concat(extra);
+  blk("NUMÉROS D'URGENCE <small>(Art. D. 4711-1)</small>",`<div class="nums">${base.map(([a,b])=>`<span>${esc(a)}</span><b>${esc(b)}</b>`).join("")}</div>`,"red");
+
+  blk("AUTRES AFFICHAGES OBLIGATOIRES",
+   `<p><b>Panneaux syndicaux (Art. L. 2142-3) :</b> un panneau est réservé à l'affichage des communications syndicales (section syndicale) et des membres du CSE.</p>
+    <p><b>Organisations syndicales (Art. L. 2141-7-1) :</b> les adresses des organisations syndicales de salariés représentatives dans la branche sont disponibles sur le site du ministère du travail (travail-emploi.gouv.fr).</p>
+    <p><b>Élections du CSE :</b> procédure d'organisation de l'élection des membres du CSE et procès-verbal de carence : à afficher ou communiquer.</p>
+    <p><b>Durée du travail (si applicable) :</b> aménagement annuel du temps de travail et ses modifications ; composition nominative des équipes en travail par relais, roulement ou équipes successives (intérimaires inclus).</p>
+    <p><b>Si applicable à l'entreprise :</b> travail temporaire, rupture conventionnelle collective : informations à communiquer par tout moyen.</p>`);
+
+  blk("DISCRIMINATIONS <small>(Art. L. 1142-6) 1/2</small>",
+   `<p><i>À afficher dans les lieux de travail, dans les locaux ou à la porte des locaux où se fait l'embauche.</i></p><h4>Article 225-1 du Code pénal</h4>`+T.d1.map(p=>`<p>${esc(p)}</p>`).join("")+
+   `<h4>Article 225-1-1 du Code pénal</h4><p>${esc(T.d1a)}</p><h4>Article 225-1-2 du Code pénal</h4><p>${esc(T.d1b)}</p><h4>Article 225-2 du Code pénal</h4>`+T.d2.map(p=>`<p>${esc(p)}</p>`).join(""));
+  blk("DISCRIMINATIONS <small>(Art. L. 1142-6) 2/2</small>",
+   `<h4>Article 225-3 du Code pénal</h4>`+T.d3.map(p=>`<p>${esc(p)}</p>`).join("")+
+   `<h4>Article 225-3-1 du Code pénal</h4><p>${esc(T.d31)}</p><h4>Article 225-4 du Code pénal</h4><p>${esc(T.d4)}</p>`);
+
+  const tr=eff>=250?"250 salariés et plus":eff>=50?"50 à 249 salariés":eff>=11?"11 à 49 salariés":"moins de 11 salariés";
+  P.push(`<div class="blk" style="font-size:.9em;color:#444"><p>Document établi le ${bl(fd(S.dateDoc))}. Liste établie d'après la fiche Service-Public Entreprendre « Obligations d'affichage dans une entreprise » (vérifiée le 08/07/2026) — entreprise de ${tr}.</p></div>`);
+
+  q("#poster").innerHTML=
+   `<div class="p-head"><h1>AFFICHAGE OBLIGATOIRE DU CODE DU TRAVAIL</h1><div class="ent">${esc(S.enseigne||S.raison||"NOM DE LA SOCIÉTÉ")}<small>${esc(forme&&S.enseigne?forme:"")}${adr?(forme&&S.enseigne?" — ":"")+esc(adr):""}</small></div></div><div class="cols" id="cols">${P.join("")}</div>`;
+  fit();
+}
+function fit(){
+  const c=q("#cols");let s=8.2;c.style.fontSize=s+"pt";
+  while(c.scrollWidth>c.clientWidth+2&&s>4.2){s-=.1;c.style.fontSize=s.toFixed(1)+"pt"}
+  const ov=c.scrollWidth>c.clientWidth+2;
+  const el=q("#fitInfo");
+  el.innerHTML=ov?`<span style="color:var(--r)">⚠ Le texte déborde même à ${s.toFixed(1)} pt : raccourcissez les champs libres.</span>`:
+    s<5.3?`<span style="color:var(--o)">Taille du texte : ${s.toFixed(1)} pt (petit mais lisible en A3).</span>`:`Taille du texte : ${s.toFixed(1)} pt`;
+  scale();
+}
+function scale(){
+  const w=q("#prevwrap").clientWidth,pw=q("#poster").offsetWidth,ph=q("#poster").offsetHeight;
+  const k=Math.min(1,w/pw);
+  q("#prev").style.transform=`scale(${k})`;
+  q("#prevwrap").style.height=(ph*k)+"px";
+}
+
+/* ---------- contrôles de conformité ---------- */
+function check(){
+  const eff=parseInt(S.effectif,10);const L=[];
+  const e=t=>L.push(["e","✖",t]),w=t=>L.push(["w","⚠",t]),i=t=>L.push(["i","ℹ",t]);
+  const em=v=>!String(v||"").trim();
+  if(em(S.raison))e("Raison sociale à renseigner.");
+  if(em(S.forme))e("Forme juridique à renseigner.");
+  if(em(S.adresse)||em(S.ville))e("Adresse complète à renseigner.");
+  if(em(S.resp))e("Responsable de l'entreprise à renseigner.");
+  if(isNaN(eff))e("Effectif à renseigner : il détermine les affichages exigés (CSE, règlement intérieur, référents).");
+  else{
+    if(eff>=11){
+      if(!S.cse.statut)e("Effectif ≥ 11 : indiquer la situation du CSE (en place ou PV de carence).");
+      else if(S.cse.statut==="na")e("Effectif ≥ 11 : « non applicable » est incohérent. Un CSE (ou un PV de carence) est obligatoire.");
+      else if(S.cse.statut==="en_place"){
+        if(!S.cse.members.some(m=>m.nom))e("CSE en place : la liste nominative des membres est obligatoire.");
+        if(em(S.cse.refCse))e("CSE en place : un référent harcèlement sexuel désigné par le CSE est obligatoire.");
+      }else if(S.cse.statut==="carence"){
+        if(em(S.cse.pvLieu))w("PV de carence : précisez où il est consultable.");
+        i("Sans CSE, le référent harcèlement sexuel du CSE n'a pas lieu d'être (affiché « N/A »). Pensez à relancer les élections tous les 4 ans.");
+      }
+    }
+    if(eff>=50&&em(S.ri))e("Effectif ≥ 50 : règlement intérieur obligatoire, indiquer son lieu d'affichage.");
+    if(eff>=250&&em(S.cse.refEntreprise))e("Effectif ≥ 250 : un référent harcèlement sexuel dans l'entreprise est obligatoire.");
+  }
+  if(em(S.insp.adresse)||em(S.insp.tel))e("Coordonnées de l'inspection du travail à compléter (D. 4711-1).");
+  if(em(S.insp.nom))e("Nom de l'inspecteur du travail compétent à renseigner (D. 4711-1).");
+  if(em(S.med.nom)||em(S.med.tel))e("Coordonnées du service de santé au travail à compléter (D. 4711-1).");
+  if(em(S.ccn.lieu))e("Convention collective : indiquer où les salariés peuvent la consulter.");
+  if(em(S.duerp))e("DUERP : indiquer le lieu d'accès.");
+  const open=S.h.filter(d=>!d.off);
+  if(!open.length||open.some(d=>!d.m1&&!d.a1))e("Horaires collectifs incomplets : tous les jours travaillés doivent avoir des horaires.");
+  if(em(S.pause))e("Durée de la pause à renseigner.");
+  if(em(S.repos))e("Repos hebdomadaire à renseigner (ex. « Samedi et dimanche »).");
+  if(em(S.cp_periode))e("Période de prise des congés payés à renseigner.");
+  if(em(S.cp_ordre))e("Ordre des départs en congés à renseigner.");
+  else if(em(S.cp_affichage))w("Date d'affichage de la période de congés non renseignée (à afficher 2 mois avant).");
+  if(em(S.inc.evac))e("Responsable de l'évacuation à désigner.");
+  if(em(S.inc.extincteurs))e("Emplacement des extincteurs à renseigner.");
+  if(em(S.inc.secoursProche))e("Services de secours d'urgence : adresse et téléphone à renseigner (D. 4711-1).");
+  if(em(S.inc.matSecours))w("Responsable du matériel de secours non renseigné.");
+  if(em(S.inc.secouristes))w("Aucun secouriste indiqué (SST). À renseigner s'il y en a.");
+  i("Signalisation de fumer : apposez aussi le modèle officiel de l'arrêté du 21 juillet 2025 (téléchargeable sur tabac.gouv.fr) ; les anciens modèles (68 €) ne sont plus valables depuis janvier 2026. Vous pouvez joindre ce visuel ci-dessous pour qu'il figure sur l'affiche.");
+  i("Consignes incendie : les pictogrammes de sécurité doivent respecter la norme NF EN ISO 7010 (extincteurs, issues de secours, point de rassemblement).");
+  i("Les textes de loi reproduits sont à revérifier chaque année sur Légifrance (notamment les articles 225-1 à 225-4 et 222-33).");
+  const errs=L.filter(x=>x[0]==="e").length;
+  if(!errs)L.unshift(["ok","✔","Tous les champs obligatoires sont renseignés."]);
+  q("#checkList").innerHTML=L.map(([c,ic,t])=>`<li class="${c}"><span>${ic}</span><span>${esc(t)}</span></li>`).join("");
+  q("#check h2").textContent="Contrôle de conformité"+(errs?` — ${errs} point${errs>1?"s":""} à corriger`:"");
+}
+
+/* ---------- mise à jour / stockage ---------- */
+const CUR="affichage_obligatoire_courant",PRO="affichage_obligatoire_profils";
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function update(){lsSet(CUR,S);poster();check()}
+function merge(d){const b=blank();for(const k in b){if(d&&d[k]!==undefined){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k]))b[k]=Object.assign(b[k],d[k]);else b[k]=d[k]}}
+  if(!Array.isArray(b.h)||b.h.length!==7)b.h=blank().h;if(!b.cse.members)b.cse.members=[];return b}
+function profList(){const p=lsGet(PRO,{});const sel=q("#profSel");sel.innerHTML=`<option value="">— choisir —</option>`+Object.keys(p).sort().map(n=>`<option>${esc(n)}</option>`).join("")}
+
+document.addEventListener("input",ev=>{
+  const el=ev.target,p=el.dataset&&el.dataset.p;if(!p)return;
+  set(S,p,el.type==="checkbox"?el.checked:el.value);
+  if(p==="cse.statut")renderCse();
+  update();
+});
+document.addEventListener("change",ev=>{const p=ev.target.dataset&&ev.target.dataset.p;if(p==="cse.statut"){renderCse();update()}});
+document.addEventListener("click",ev=>{
+  const t=ev.target;
+  if(t.id==="bAddM"){S.cse.members.push({nom:"",emp:"",type:"Titulaire"});renderCse();update()}
+  if(t.dataset&&t.dataset.del!==undefined){S.cse.members.splice(+t.dataset.del,1);renderCse();update()}
+  if(t.id==="bFill"){const m=S.h[0];for(let i=1;i<5;i++)S.h[i]=Object.assign({},m);fill();update()}
+});
+q("#bPdf").onclick=()=>{
+  const old=document.title;document.title=("Affichage obligatoire - "+(S.enseigne||S.raison||"societe")).replace(/[^\p{L}\p{N} .\-_]/gu,"");
+  scaleReset();window.print();setTimeout(()=>{document.title=old;scale()},500)};
+function scaleReset(){q("#prev").style.transform="none"}
+window.addEventListener("beforeprint",scaleReset);window.addEventListener("afterprint",scale);
+window.addEventListener("resize",scale);
+
+q("#bSave").onclick=()=>{const n=(S.enseigne&&S.raison?S.enseigne+" – "+S.raison:S.raison||S.enseigne||"").trim();
+  if(!n){alert("Renseignez d'abord la raison sociale.");return}
+  const p=lsGet(PRO,{});p[n]=JSON.parse(JSON.stringify(S));lsSet(PRO,p);profList();q("#profSel").value=n};
+q("#bLoad").onclick=()=>{const n=q("#profSel").value;if(!n)return;S=merge(lsGet(PRO,{})[n]);fill();update()};
+q("#bDel").onclick=()=>{const n=q("#profSel").value;if(!n||!confirm("Supprimer « "+n+" » ?"))return;const p=lsGet(PRO,{});delete p[n];lsSet(PRO,p);profList()};
+q("#bNew").onclick=()=>{if(!confirm("Repartir d'une trame vierge ? (les données non enregistrées seront perdues)"))return;S=blank();fill();update()};
+q("#bExp").onclick=()=>{const b=new Blob([JSON.stringify({profils:lsGet(PRO,{}),courant:S},null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="affichage-obligatoire-sauvegarde.json";a.click()};
+document.addEventListener("change",ev=>{if(ev.target.id!=="imgF")return;const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.imgFumer=r.result;update()};r.readAsDataURL(f)});
+document.addEventListener("click",ev=>{if(ev.target.id==="imgFx"){S.imgFumer="";const i=q("#imgF");if(i)i.value="";update()}});
+q("#bImp").onclick=()=>q("#fImp").click();
+q("#fImp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);
+  if(j.profils)lsSet(PRO,Object.assign(lsGet(PRO,{}),j.profils));if(j.courant){S=merge(j.courant)}else if(j.raison!==undefined)S=merge(j);
+  profList();fill();update()}catch(x){alert("Fichier illisible.")}};r.readAsText(f);e.target.value=""};
+
+/* ---------- init ---------- */
+S=merge(lsGet(CUR,null));
+buildForm();profList();update();
+</script>
+</body>
+</html>
